@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import schoolLogo from "@/school-logo.png";
+import schoolLogo from "@assets/images1.png";
 import { ChevronDown, ChevronUp, Trophy, Plus, Minus, RotateCcw } from "lucide-react";
 
 interface House {
@@ -99,7 +99,7 @@ export default function Scoreboard() {
             <img
               src={schoolLogo}
               alt="School Logo"
-              className="h-14 w-14 object-contain"
+              className="h-14 w-14 object-contain rounded-tl-[10px] rounded-tr-[10px] rounded-br-[10px] rounded-bl-[10px]"
               style={{ filter: "drop-shadow(0 0 8px rgba(180, 120, 255, 0.6))" }}
             />
             <div
@@ -137,7 +137,6 @@ export default function Scoreboard() {
           </div>
         </div>
       </header>
-
       {/* Main */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 flex flex-col gap-10">
 
@@ -332,7 +331,6 @@ export default function Scoreboard() {
           )}
         </section>
       </main>
-
       {/* Footer — unchanged */}
       <footer
         className="text-center py-4 text-xs"
