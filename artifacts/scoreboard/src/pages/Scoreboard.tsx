@@ -6,52 +6,17 @@ interface House {
   id: string;
   name: string;
   color: string;
-  textColor: string;
-  glowColor: string;
-  borderColor: string;
   points: number;
 }
 
 const INITIAL_HOUSES: House[] = [
-  {
-    id: "anselm",
-    name: "Anselm",
-    color: "#7C3AED",
-    textColor: "#C4B5FD",
-    glowColor: "rgba(124, 58, 237, 0.5)",
-    borderColor: "rgba(124, 58, 237, 0.6)",
-    points: 0,
-  },
-  {
-    id: "bancroft",
-    name: "Bancroft",
-    color: "#16A34A",
-    textColor: "#86EFAC",
-    glowColor: "rgba(22, 163, 74, 0.5)",
-    borderColor: "rgba(22, 163, 74, 0.6)",
-    points: 0,
-  },
-  {
-    id: "cranmer",
-    name: "Cranmer",
-    color: "#EC4899",
-    textColor: "#F9A8D4",
-    glowColor: "rgba(236, 72, 153, 0.5)",
-    borderColor: "rgba(236, 72, 153, 0.6)",
-    points: 0,
-  },
-  {
-    id: "grindal",
-    name: "Grindal",
-    color: "#EA580C",
-    textColor: "#FDBA74",
-    glowColor: "rgba(234, 88, 12, 0.5)",
-    borderColor: "rgba(234, 88, 12, 0.6)",
-    points: 0,
-  },
+  { id: "anselm",  name: "Anselm",  color: "#7C3AED", points: 0 },
+  { id: "bancroft",name: "Bancroft",color: "#16A34A", points: 0 },
+  { id: "cranmer", name: "Cranmer", color: "#EC4899", points: 0 },
+  { id: "grindal", name: "Grindal", color: "#EA580C", points: 0 },
 ];
 
-const STORAGE_KEY = "scoreboard_data_v1";
+const STORAGE_KEY = "scoreboard_data_v2";
 
 function loadData() {
   try {
@@ -67,18 +32,15 @@ function saveData(data: { houses: House[]; headline: string; academicYear: strin
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-const MEDAL_COLORS = ["#FFD700", "#C0C0C0", "#CD7F32"];
-const MEDAL_LABELS = ["1st", "2nd", "3rd"];
-const PODIUM_HEIGHTS = ["180px", "130px", "90px", "60px"];
+const MEDAL_LABELS = ["1st", "2nd", "3rd", "4th"];
+const PODIUM_HEIGHTS = [180, 130, 90, 60];
 
 export default function Scoreboard() {
   const [houses, setHouses] = useState<House[]>(INITIAL_HOUSES);
   const [headline, setHeadline] = useState("Inter-House Competition");
   const [academicYear, setAcademicYear] = useState("2025 / 2026");
   const [adminOpen, setAdminOpen] = useState(false);
-  const [customAmount, setCustomAmount] = useState<Record<string, number>>({});
-  const headlineRef = useRef<HTMLDivElement>(null);
-  const yearRef = useRef<HTMLDivElement>(null);
+  const [customAmount, setCustomAmount] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const saved = loadData();
@@ -99,6 +61,7 @@ export default function Scoreboard() {
   }, [houses, headline, academicYear]);
 
   const ranked = [...houses].sort((a, b) => b.points - a.points);
+  const maxPoints = Math.max(...houses.map((h) => h.points), 1);
 
   function adjustPoints(id: string, delta: number) {
     setHouses((prev) =>
@@ -118,13 +81,11 @@ export default function Scoreboard() {
     }
   }
 
-  const maxPoints = Math.max(...houses.map((h) => h.points), 1);
-
   const podiumOrder = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "linear-gradient(135deg, #0f0a1e 0%, #1a0f2e 50%, #0f0a1e 100%)" }}>
-      {/* Header */}
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Header — unchanged */}
       <header
         style={{
           background: "linear-gradient(135deg, #1a0030 0%, #2d004a 40%, #1a0030 100%)",
@@ -138,11 +99,10 @@ export default function Scoreboard() {
             <img
               src={schoolLogo}
               alt="School Logo"
-              className="h-14 w-14 object-contain drop-shadow-lg"
+              className="h-14 w-14 object-contain"
               style={{ filter: "drop-shadow(0 0 8px rgba(180, 120, 255, 0.6))" }}
             />
             <div
-              ref={headlineRef}
               contentEditable
               suppressContentEditableWarning
               onBlur={(e) => setHeadline(e.currentTarget.textContent || headline)}
@@ -159,7 +119,6 @@ export default function Scoreboard() {
             </div>
           </div>
           <div
-            ref={yearRef}
             contentEditable
             suppressContentEditableWarning
             onBlur={(e) => setAcademicYear(e.currentTarget.textContent || academicYear)}
@@ -179,192 +138,116 @@ export default function Scoreboard() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8 flex flex-col gap-10">
+      {/* Main */}
+      <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 flex flex-col gap-10">
 
-        {/* Podium Section */}
+        {/* Podium */}
         <section>
-          <h2 className="text-center text-lg font-semibold mb-6" style={{ color: "rgba(200, 160, 255, 0.7)", letterSpacing: "0.15em", textTransform: "uppercase" }}>
-            <Trophy className="inline-block mr-2 mb-1" size={18} />
+          <h2 className="text-center text-xs font-semibold tracking-widest uppercase text-gray-400 mb-8 flex items-center justify-center gap-2">
+            <Trophy size={14} />
             Standings
           </h2>
 
-          {/* Podium Visual */}
-          <div className="flex items-end justify-center gap-3 mb-8" style={{ minHeight: "260px" }}>
-            {podiumOrder.map((house, idx) => {
+          {/* Bars */}
+          <div className="flex items-end justify-center gap-4 mb-10" style={{ minHeight: "220px" }}>
+            {podiumOrder.map((house) => {
               const rank = ranked.indexOf(house);
-              const barHeight = PODIUM_HEIGHTS[rank] ?? "50px";
-              const medalColor = MEDAL_COLORS[rank] ?? "#aaa";
-              const isFirst = rank === 0;
+              const height = PODIUM_HEIGHTS[rank] ?? 50;
               return (
-                <div key={house.id} className="flex flex-col items-center gap-2" style={{ flex: isFirst ? "0 0 140px" : "0 0 110px" }}>
+                <div key={house.id} className="flex flex-col items-center gap-1" style={{ flex: rank === 0 ? "0 0 130px" : "0 0 100px" }}>
+                  <span className="text-sm font-semibold text-gray-700">{house.name}</span>
+                  <span className="text-xs font-bold text-gray-400">{MEDAL_LABELS[rank]}</span>
                   <div
-                    className="text-sm font-bold"
-                    style={{ color: house.textColor, textShadow: `0 0 10px ${house.glowColor}` }}
-                  >
-                    {house.name}
-                  </div>
-                  <div
-                    className="text-lg font-black"
-                    style={{ color: medalColor, textShadow: `0 0 12px ${medalColor}` }}
-                  >
-                    {MEDAL_LABELS[rank] ?? `${rank + 1}th`}
-                  </div>
-                  <div
-                    className="w-full rounded-t-lg flex flex-col items-center justify-end pb-3 podium-bar"
+                    className="w-full rounded-t flex flex-col items-center justify-end pb-3"
                     style={{
-                      height: barHeight,
-                      background: `linear-gradient(180deg, ${house.color}cc 0%, ${house.color}66 100%)`,
-                      border: `2px solid ${house.borderColor}`,
-                      boxShadow: `0 0 20px ${house.glowColor}, inset 0 0 15px rgba(255,255,255,0.05)`,
+                      height: `${height}px`,
+                      background: house.color,
+                      transition: "height 0.6s ease",
                     }}
                   >
-                    <span className="text-xl font-black" style={{ color: house.textColor }}>
-                      {house.points}
-                    </span>
-                    <span className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>pts</span>
+                    <span className="text-white font-black text-lg">{house.points}</span>
+                    <span className="text-white/60 text-xs">pts</span>
                   </div>
                 </div>
               );
             })}
-            {/* 4th place if exists */}
             {ranked[3] && (
-              <div className="flex flex-col items-center gap-2" style={{ flex: "0 0 90px" }}>
-                <div className="text-sm font-bold" style={{ color: ranked[3].textColor }}>
-                  {ranked[3].name}
-                </div>
-                <div className="text-lg font-black" style={{ color: "#888" }}>4th</div>
+              <div className="flex flex-col items-center gap-1" style={{ flex: "0 0 80px" }}>
+                <span className="text-sm font-semibold text-gray-700">{ranked[3].name}</span>
+                <span className="text-xs font-bold text-gray-400">4th</span>
                 <div
-                  className="w-full rounded-t-lg flex flex-col items-center justify-end pb-3 podium-bar"
-                  style={{
-                    height: PODIUM_HEIGHTS[3],
-                    background: `linear-gradient(180deg, ${ranked[3].color}99 0%, ${ranked[3].color}44 100%)`,
-                    border: `2px solid ${ranked[3].borderColor}`,
-                    boxShadow: `0 0 15px ${ranked[3].glowColor}`,
-                  }}
+                  className="w-full rounded-t flex flex-col items-center justify-end pb-3"
+                  style={{ height: `${PODIUM_HEIGHTS[3]}px`, background: ranked[3].color }}
                 >
-                  <span className="text-xl font-black" style={{ color: ranked[3].textColor }}>
-                    {ranked[3].points}
-                  </span>
-                  <span className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>pts</span>
+                  <span className="text-white font-black text-lg">{ranked[3].points}</span>
+                  <span className="text-white/60 text-xs">pts</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Score Cards */}
+          {/* Score cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {ranked.map((house, rank) => (
               <div
                 key={house.id}
-                className="score-card rounded-2xl p-5 flex flex-col items-center gap-3"
-                style={{
-                  background: `linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)`,
-                  border: `2px solid ${house.borderColor}`,
-                  boxShadow: `0 0 30px ${house.glowColor}, inset 0 0 20px rgba(255,255,255,0.02)`,
-                }}
+                className="rounded-xl p-5 flex flex-col items-center gap-3 border"
+                style={{ borderColor: house.color + "55", borderTopWidth: "4px", borderTopColor: house.color }}
               >
                 <div className="flex items-center gap-2">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ background: house.color, boxShadow: `0 0 8px ${house.color}` }}
-                  />
-                  <span className="font-bold text-sm" style={{ color: house.textColor }}>
-                    {house.name}
-                  </span>
-                  {rank === 0 && <Trophy size={14} style={{ color: MEDAL_COLORS[0] }} />}
+                  <div className="w-2.5 h-2.5 rounded-full" style={{ background: house.color }} />
+                  <span className="font-semibold text-sm text-gray-700">{house.name}</span>
+                  {rank === 0 && <Trophy size={13} className="text-yellow-500" />}
                 </div>
-                <div
-                  className="text-5xl font-black tabular-nums"
-                  style={{
-                    color: house.color,
-                    textShadow: `0 0 25px ${house.glowColor}`,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
+                <div className="text-5xl font-black tabular-nums" style={{ color: house.color, letterSpacing: "-0.02em" }}>
                   {house.points}
                 </div>
                 {/* Progress bar */}
-                <div className="w-full h-1.5 rounded-full" style={{ background: "rgba(255,255,255,0.08)" }}>
+                <div className="w-full h-1 rounded-full bg-gray-100">
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: `${(house.points / maxPoints) * 100}%`,
                       background: house.color,
-                      boxShadow: `0 0 8px ${house.color}`,
-                      transition: "width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)",
+                      transition: "width 0.5s ease",
                     }}
                   />
                 </div>
-                <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
-                  #{rank + 1} place
-                </div>
+                <div className="text-xs text-gray-400">#{rank + 1} place</div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Admin Panel Toggle */}
+        {/* Admin panel */}
         <section>
           <button
             onClick={() => setAdminOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-6 py-3 rounded-xl font-semibold text-sm transition-all"
-            style={{
-              background: adminOpen
-                ? "rgba(100, 0, 160, 0.4)"
-                : "rgba(100, 0, 160, 0.2)",
-              border: "1px solid rgba(160, 80, 255, 0.3)",
-              color: "rgba(200, 160, 255, 0.9)",
-            }}
+            className="w-full flex items-center justify-between px-5 py-3 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
           >
             <span>Manage Points</span>
-            {adminOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            {adminOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
 
           {adminOpen && (
-            <div
-              className="mt-3 rounded-xl p-6 rise-up"
-              style={{
-                background: "rgba(20, 0, 40, 0.8)",
-                border: "1px solid rgba(160, 80, 255, 0.25)",
-                backdropFilter: "blur(20px)",
-              }}
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+            <div className="mt-3 rounded-xl border border-gray-200 p-6 bg-gray-50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
                 {houses.map((house) => (
-                  <div
-                    key={house.id}
-                    className="rounded-xl p-4"
-                    style={{
-                      background: "rgba(255,255,255,0.03)",
-                      border: `1px solid ${house.borderColor}`,
-                    }}
-                  >
+                  <div key={house.id} className="rounded-lg border bg-white p-4" style={{ borderColor: house.color + "44" }}>
                     <div className="flex items-center gap-2 mb-3">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ background: house.color }}
-                      />
-                      <span className="font-bold" style={{ color: house.textColor }}>
-                        {house.name}
-                      </span>
-                      <span className="ml-auto font-black text-lg" style={{ color: house.color }}>
-                        {house.points} pts
-                      </span>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: house.color }} />
+                      <span className="font-semibold text-gray-800">{house.name}</span>
+                      <span className="ml-auto font-black" style={{ color: house.color }}>{house.points} pts</span>
                     </div>
 
-                    {/* Quick add/subtract */}
-                    <div className="flex gap-2 mb-3">
+                    {/* Quick add */}
+                    <div className="flex gap-1.5 mb-3">
                       {[1, 5, 10, 25].map((n) => (
                         <button
                           key={n}
                           onClick={() => adjustPoints(house.id, n)}
-                          className="flex-1 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105 active:scale-95"
-                          style={{
-                            background: `${house.color}33`,
-                            border: `1px solid ${house.borderColor}`,
-                            color: house.textColor,
-                          }}
+                          className="flex-1 py-1.5 rounded text-xs font-semibold border transition-colors hover:opacity-80"
+                          style={{ borderColor: house.color + "66", color: house.color, background: house.color + "0f" }}
                         >
                           +{n}
                         </button>
@@ -372,83 +255,56 @@ export default function Scoreboard() {
                     </div>
 
                     {/* Custom amount */}
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 mb-2">
                       <input
                         type="number"
                         min={0}
-                        placeholder="Custom..."
+                        placeholder="Amount..."
                         value={customAmount[house.id] ?? ""}
-                        onChange={(e) =>
-                          setCustomAmount((prev) => ({ ...prev, [house.id]: Number(e.target.value) }))
-                        }
-                        className="flex-1 rounded-lg px-3 py-1.5 text-sm"
-                        style={{
-                          background: "rgba(255,255,255,0.06)",
-                          border: "1px solid rgba(255,255,255,0.15)",
-                          color: "white",
-                          outline: "none",
-                        }}
+                        onChange={(e) => setCustomAmount((prev) => ({ ...prev, [house.id]: e.target.value }))}
+                        className="flex-1 rounded border border-gray-200 px-3 py-1.5 text-sm text-gray-800 outline-none focus:border-gray-400"
                       />
                       <button
                         onClick={() => {
-                          adjustPoints(house.id, customAmount[house.id] ?? 0);
-                          setCustomAmount((prev) => ({ ...prev, [house.id]: 0 }));
+                          const n = parseInt(customAmount[house.id] ?? "0");
+                          if (!isNaN(n)) adjustPoints(house.id, n);
+                          setCustomAmount((prev) => ({ ...prev, [house.id]: "" }));
                         }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105"
-                        style={{
-                          background: `${house.color}55`,
-                          border: `1px solid ${house.borderColor}`,
-                          color: house.textColor,
-                        }}
-                        title="Add custom points"
+                        className="px-3 py-1.5 rounded border text-xs font-semibold transition-colors hover:opacity-80"
+                        style={{ borderColor: house.color + "66", color: house.color, background: house.color + "0f" }}
+                        title="Add"
                       >
-                        <Plus size={14} />
+                        <Plus size={13} />
                       </button>
                       <button
                         onClick={() => {
-                          adjustPoints(house.id, -(customAmount[house.id] ?? 0));
-                          setCustomAmount((prev) => ({ ...prev, [house.id]: 0 }));
+                          const n = parseInt(customAmount[house.id] ?? "0");
+                          if (!isNaN(n)) adjustPoints(house.id, -n);
+                          setCustomAmount((prev) => ({ ...prev, [house.id]: "" }));
                         }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:scale-105"
-                        style={{
-                          background: "rgba(255,50,50,0.2)",
-                          border: "1px solid rgba(255,50,50,0.4)",
-                          color: "#fca5a5",
-                        }}
-                        title="Subtract custom points"
+                        className="px-3 py-1.5 rounded border border-red-200 text-red-500 text-xs font-semibold hover:bg-red-50 transition-colors"
+                        title="Subtract"
                       >
-                        <Minus size={14} />
+                        <Minus size={13} />
                       </button>
                     </div>
 
-                    {/* Direct set */}
-                    <div className="mt-3 flex gap-2 items-center">
-                      <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Set to:</span>
+                    {/* Set directly */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-400">Set to:</span>
                       <input
                         type="number"
                         min={0}
                         placeholder="0"
-                        className="flex-1 rounded-lg px-3 py-1 text-sm"
-                        style={{
-                          background: "rgba(255,255,255,0.06)",
-                          border: "1px solid rgba(255,255,255,0.12)",
-                          color: "white",
-                          outline: "none",
-                        }}
+                        className="flex-1 rounded border border-gray-200 px-3 py-1 text-sm text-gray-800 outline-none focus:border-gray-400"
                         onBlur={(e) => {
                           const v = parseInt(e.target.value);
-                          if (!isNaN(v)) {
-                            setPoints(house.id, v);
-                            e.target.value = "";
-                          }
+                          if (!isNaN(v)) { setPoints(house.id, v); e.target.value = ""; }
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             const v = parseInt((e.target as HTMLInputElement).value);
-                            if (!isNaN(v)) {
-                              setPoints(house.id, v);
-                              (e.target as HTMLInputElement).value = "";
-                            }
+                            if (!isNaN(v)) { setPoints(house.id, v); (e.target as HTMLInputElement).value = ""; }
                           }
                         }}
                       />
@@ -460,14 +316,9 @@ export default function Scoreboard() {
               <div className="flex justify-end">
                 <button
                   onClick={resetAll}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105"
-                  style={{
-                    background: "rgba(255, 50, 50, 0.15)",
-                    border: "1px solid rgba(255, 50, 50, 0.3)",
-                    color: "#fca5a5",
-                  }}
+                  className="flex items-center gap-2 px-4 py-2 rounded border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-colors"
                 >
-                  <RotateCcw size={14} />
+                  <RotateCcw size={13} />
                   Reset All Scores
                 </button>
               </div>
@@ -476,7 +327,7 @@ export default function Scoreboard() {
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Footer — unchanged */}
       <footer
         className="text-center py-4 text-xs"
         style={{
