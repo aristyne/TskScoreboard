@@ -34,6 +34,16 @@ function saveData(data: { houses: House[]; headline: string; academicYear: strin
 
 const MEDAL_LABELS = ["1st", "2nd", "3rd", "4th"];
 const PODIUM_HEIGHTS = [180, 130, 90, 60];
+const MEDAL_GLOWS = [
+  "0 0 32px 8px rgba(255, 200, 0, 0.35)",   // gold
+  "0 0 32px 8px rgba(180, 180, 180, 0.35)", // silver
+  "0 0 32px 8px rgba(180, 100, 30, 0.35)",  // bronze
+];
+const MEDAL_TEXT_GLOWS = [
+  "0 0 18px rgba(255, 200, 0, 0.7)",
+  "0 0 18px rgba(180, 180, 180, 0.7)",
+  "0 0 18px rgba(180, 100, 30, 0.7)",
+];
 
 export default function Scoreboard() {
   const [houses, setHouses] = useState<House[]>(INITIAL_HOUSES);
@@ -153,6 +163,7 @@ export default function Scoreboard() {
             {podiumOrder.map((house) => {
               const rank = ranked.indexOf(house);
               const height = PODIUM_HEIGHTS[rank] ?? 50;
+              const glow = MEDAL_GLOWS[rank];
               return (
                 <div key={house.id} className="flex flex-col items-center gap-1" style={{ flex: rank === 0 ? "0 0 130px" : "0 0 100px" }}>
                   <span className="text-sm font-semibold text-gray-700">{house.name}</span>
@@ -162,6 +173,7 @@ export default function Scoreboard() {
                     style={{
                       height: `${height}px`,
                       background: house.color,
+                      boxShadow: glow,
                       transition: "height 0.6s ease",
                     }}
                   >
@@ -199,7 +211,14 @@ export default function Scoreboard() {
                   <span className="font-semibold text-sm text-gray-700">{house.name}</span>
                   {rank === 0 && <Trophy size={13} className="text-yellow-500" />}
                 </div>
-                <div className="text-5xl font-black tabular-nums" style={{ color: house.color, letterSpacing: "-0.02em" }}>
+                <div
+                  className="text-5xl font-black tabular-nums"
+                  style={{
+                    color: house.color,
+                    letterSpacing: "-0.02em",
+                    textShadow: MEDAL_TEXT_GLOWS[rank] ?? "none",
+                  }}
+                >
                   {house.points}
                 </div>
                 {/* Progress bar */}
