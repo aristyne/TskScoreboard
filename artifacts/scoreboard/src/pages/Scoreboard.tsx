@@ -40,7 +40,6 @@ export default function Scoreboard() {
   const [headline, setHeadline] = useState("Inter-House Competition");
   const [academicYear, setAcademicYear] = useState("2025 / 2026");
   const [adminOpen, setAdminOpen] = useState(false);
-  const [customAmount, setCustomAmount] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const saved = loadData();
@@ -273,81 +272,52 @@ export default function Scoreboard() {
 
               <div className="p-4 grid grid-cols-2 gap-4 max-h-[75vh] overflow-y-auto">
                 {houses.map((house) => (
-                  <div key={house.id} className="rounded-lg border bg-white p-4" style={{ borderColor: house.color + "44" }}>
+                  <div key={house.id} className="rounded-lg border bg-white p-3" style={{ borderColor: house.color + "44" }}>
+                    {/* House name + score */}
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: house.color }} />
-                      <span className="font-semibold text-gray-800">{house.name}</span>
-                      <span className="ml-auto font-black" style={{ color: house.color }}>{house.points} pts</span>
+                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: house.color }} />
+                      <span className="font-semibold text-sm text-gray-800">{house.name}</span>
+                      <span className="ml-auto font-black text-sm" style={{ color: house.color }}>{house.points}</span>
                     </div>
 
-                    {/* Quick add */}
-                    <div className="flex gap-1.5 mb-3">
-                      {[1, 5, 10, 25].map((n) => (
+                    {/* Stepper: − score + */}
+                    <div className="flex items-center gap-2 mb-2">
+                      <button
+                        onClick={() => adjustPoints(house.id, -1)}
+                        className="w-8 h-8 flex-shrink-0 rounded border flex items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors"
+                        style={{ borderColor: house.color + "44" }}
+                      >
+                        <Minus size={12} />
+                      </button>
+                      <input
+                        type="number"
+                        min={0}
+                        value={house.points}
+                        onChange={(e) => { const v = parseInt(e.target.value); if (!isNaN(v)) setPoints(house.id, v); }}
+                        className="flex-1 min-w-0 text-center rounded border border-gray-200 py-1 text-sm font-bold outline-none focus:border-gray-400"
+                        style={{ color: house.color }}
+                      />
+                      <button
+                        onClick={() => adjustPoints(house.id, 1)}
+                        className="w-8 h-8 flex-shrink-0 rounded border flex items-center justify-center hover:opacity-80 transition-colors"
+                        style={{ borderColor: house.color + "66", color: house.color, background: house.color + "15" }}
+                      >
+                        <Plus size={12} />
+                      </button>
+                    </div>
+
+                    {/* Quick chips */}
+                    <div className="flex gap-1">
+                      {[5, 10, 25, 50].map((n) => (
                         <button
                           key={n}
                           onClick={() => adjustPoints(house.id, n)}
-                          className="flex-1 py-1.5 rounded text-xs font-semibold border transition-colors hover:opacity-80"
-                          style={{ borderColor: house.color + "66", color: house.color, background: house.color + "0f" }}
+                          className="flex-1 py-1 rounded text-xs font-semibold border transition-colors hover:opacity-80"
+                          style={{ borderColor: house.color + "55", color: house.color, background: house.color + "0f" }}
                         >
                           +{n}
                         </button>
                       ))}
-                    </div>
-
-                    {/* Custom amount */}
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="number"
-                        min={0}
-                        placeholder="Amount..."
-                        value={customAmount[house.id] ?? ""}
-                        onChange={(e) => setCustomAmount((prev) => ({ ...prev, [house.id]: e.target.value }))}
-                        className="flex-1 rounded border border-gray-200 px-3 py-1.5 text-sm text-gray-800 outline-none focus:border-gray-400"
-                      />
-                      <button
-                        onClick={() => {
-                          const n = parseInt(customAmount[house.id] ?? "0");
-                          if (!isNaN(n)) adjustPoints(house.id, n);
-                          setCustomAmount((prev) => ({ ...prev, [house.id]: "" }));
-                        }}
-                        className="px-3 py-1.5 rounded border text-xs font-semibold transition-colors hover:opacity-80"
-                        style={{ borderColor: house.color + "66", color: house.color, background: house.color + "0f" }}
-                        title="Add"
-                      >
-                        <Plus size={13} />
-                      </button>
-                      <button
-                        onClick={() => {
-                          const n = parseInt(customAmount[house.id] ?? "0");
-                          if (!isNaN(n)) adjustPoints(house.id, -n);
-                          setCustomAmount((prev) => ({ ...prev, [house.id]: "" }));
-                        }}
-                        className="px-3 py-1.5 rounded border border-red-200 text-red-500 text-xs font-semibold hover:bg-red-50 transition-colors"
-                        title="Subtract"
-                      >
-                        <Minus size={13} />
-                      </button>
-                    </div>
-
-                    {/* Set directly */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-400">Set to:</span>
-                      <input
-                        type="number"
-                        min={0}
-                        placeholder="0"
-                        className="flex-1 rounded border border-gray-200 px-3 py-1 text-sm text-gray-800 outline-none focus:border-gray-400"
-                        onBlur={(e) => {
-                          const v = parseInt(e.target.value);
-                          if (!isNaN(v)) { setPoints(house.id, v); e.target.value = ""; }
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            const v = parseInt((e.target as HTMLInputElement).value);
-                            if (!isNaN(v)) { setPoints(house.id, v); (e.target as HTMLInputElement).value = ""; }
-                          }
-                        }}
-                      />
                     </div>
                   </div>
                 ))}
