@@ -34,16 +34,6 @@ function saveData(data: { houses: House[]; headline: string; academicYear: strin
 
 const MEDAL_LABELS = ["1st", "2nd", "3rd", "4th"];
 const PODIUM_HEIGHTS = [180, 130, 90, 60];
-const MEDAL_GLOWS = [
-  "0 0 32px 8px rgba(255, 200, 0, 0.35)",   // gold
-  "0 0 32px 8px rgba(180, 180, 180, 0.35)", // silver
-  "0 0 32px 8px rgba(180, 100, 30, 0.35)",  // bronze
-];
-const MEDAL_TEXT_GLOWS = [
-  "0 0 18px rgba(255, 200, 0, 0.7)",
-  "0 0 18px rgba(180, 180, 180, 0.7)",
-  "0 0 18px rgba(180, 100, 30, 0.7)",
-];
 
 export default function Scoreboard() {
   const [houses, setHouses] = useState<House[]>(INITIAL_HOUSES);
@@ -163,7 +153,6 @@ export default function Scoreboard() {
             {podiumOrder.map((house) => {
               const rank = ranked.indexOf(house);
               const height = PODIUM_HEIGHTS[rank] ?? 50;
-              const glow = MEDAL_GLOWS[rank];
               return (
                 <div key={house.id} className="flex flex-col items-center gap-1" style={{ flex: rank === 0 ? "0 0 130px" : "0 0 100px" }}>
                   <span className="text-sm font-semibold text-gray-700">{house.name}</span>
@@ -172,8 +161,7 @@ export default function Scoreboard() {
                     className="w-full rounded-t flex flex-col items-center justify-end pb-3"
                     style={{
                       height: `${height}px`,
-                      background: house.color,
-                      boxShadow: glow,
+                      background: `linear-gradient(180deg, ${house.color}ff 0%, ${house.color}99 100%)`,
                       transition: "height 0.6s ease",
                     }}
                   >
@@ -189,7 +177,10 @@ export default function Scoreboard() {
                 <span className="text-xs font-bold text-gray-400">4th</span>
                 <div
                   className="w-full rounded-t flex flex-col items-center justify-end pb-3"
-                  style={{ height: `${PODIUM_HEIGHTS[3]}px`, background: ranked[3].color }}
+                  style={{
+                    height: `${PODIUM_HEIGHTS[3]}px`,
+                    background: `linear-gradient(180deg, ${ranked[3].color}ff 0%, ${ranked[3].color}99 100%)`,
+                  }}
                 >
                   <span className="text-white font-black text-lg">{ranked[3].points}</span>
                   <span className="text-white/60 text-xs">pts</span>
@@ -213,11 +204,7 @@ export default function Scoreboard() {
                 </div>
                 <div
                   className="text-5xl font-black tabular-nums"
-                  style={{
-                    color: house.color,
-                    letterSpacing: "-0.02em",
-                    textShadow: MEDAL_TEXT_GLOWS[rank] ?? "none",
-                  }}
+                  style={{ color: house.color, letterSpacing: "-0.02em" }}
                 >
                   {house.points}
                 </div>
