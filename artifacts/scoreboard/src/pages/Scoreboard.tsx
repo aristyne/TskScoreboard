@@ -333,14 +333,12 @@ export default function Scoreboard() {
       </main>
       {/* Footer — unchanged */}
       <footer
-        className="text-center py-4 text-xs"
+        className="py-4 text-xs font-bold text-left text-[#a078dc80]"
         style={{
           borderTop: "1px solid rgba(160, 80, 255, 0.15)",
           color: "rgba(160, 120, 220, 0.5)",
         }}
-      >
-        Designed by Izach Tan
-      </footer>
+      >          Made by Izach Tan</footer>
     </div>
   );
 }
