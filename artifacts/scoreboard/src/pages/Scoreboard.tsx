@@ -333,7 +333,7 @@ export default function Scoreboard() {
       </main>
       {/* Footer — unchanged */}
       <footer
-        className="py-4 text-xs font-bold text-left text-[#a078dc80]"
+        className="py-4 text-xs font-bold text-[#a078dc80] text-center"
         style={{
           borderTop: "1px solid rgba(160, 80, 255, 0.15)",
           color: "rgba(160, 120, 220, 0.5)",
