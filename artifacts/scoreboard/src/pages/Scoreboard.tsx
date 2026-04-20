@@ -33,7 +33,17 @@ function saveData(data: { houses: House[]; headline: string; academicYear: strin
 }
 
 const MEDAL_LABELS = ["1st", "2nd", "3rd", "4th"];
-const PODIUM_HEIGHTS = [180, 130, 90, 60];
+
+function getRank(house: House, allHouses: House[]): number {
+  return allHouses.filter((h) => h.points > house.points).length;
+}
+const MAX_BAR = 200;
+const MIN_BAR = 48;
+
+function barHeight(points: number, maxPts: number): number {
+  if (maxPts === 0) return MIN_BAR;
+  return Math.round(MIN_BAR + (points / maxPts) * (MAX_BAR - MIN_BAR));
+}
 
 export default function Scoreboard() {
   const [houses, setHouses] = useState<House[]>(INITIAL_HOUSES);
@@ -59,7 +69,6 @@ export default function Scoreboard() {
     saveData({ houses, headline, academicYear });
   }, [houses, headline, academicYear]);
 
-  const ranked = [...houses].sort((a, b) => b.points - a.points);
   const maxPoints = Math.max(...houses.map((h) => h.points), 1);
 
   function adjustPoints(id: string, delta: number) {
@@ -80,7 +89,6 @@ export default function Scoreboard() {
     }
   }
 
-  const podiumOrder = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -141,85 +149,118 @@ export default function Scoreboard() {
 
         {/* Podium */}
         <section>
-          <h2 className="text-center text-xs font-semibold tracking-widest uppercase text-gray-400 mb-8 flex items-center justify-center gap-2">
-            <Trophy size={14} />
+          <h2
+            className="text-center font-black uppercase mb-8 flex items-center justify-center gap-2"
+            style={{ letterSpacing: "0.25em", fontSize: "0.7rem", color: "#7C3AED", opacity: 0.6 }}
+          >
+            <Trophy size={13} />
             Standings
           </h2>
 
-          {/* Bars */}
-          <div className="flex items-end justify-center gap-4 mb-10" style={{ minHeight: "220px" }}>
-            {podiumOrder.map((house) => {
-              const rank = ranked.indexOf(house);
-              const height = PODIUM_HEIGHTS[rank] ?? 50;
+          {/* Bars — proportional to points */}
+          <div className="flex items-end justify-center gap-3 mb-10" style={{ minHeight: "260px" }}>
+            {houses.map((house) => {
+              const rank = getRank(house, houses);
+              const isTied = house.points > 0 && houses.filter(h => h.points === house.points).length > 1;
+              const h = barHeight(house.points, maxPoints);
               return (
-                <div key={house.id} className="flex flex-col items-center gap-1" style={{ flex: rank === 0 ? "0 0 130px" : "0 0 100px" }}>
-                  <span className="text-sm font-semibold text-gray-700">{house.name}</span>
-                  <span className="text-xs font-bold text-gray-400">{MEDAL_LABELS[rank]}</span>
+                <div
+                  key={house.id}
+                  className="flex flex-col items-center"
+                  style={{ width: 104 }}
+                >
+                  {/* Name above bar */}
+                  <div className="mb-1 text-center">
+                    <span
+                      className="block font-extrabold tracking-wide"
+                      style={{ color: house.color, fontSize: "0.85rem", letterSpacing: "0.04em" }}
+                    >
+                      {house.name.toUpperCase()}
+                    </span>
+                    {/* Rank badge */}
+                    <span
+                      className="inline-block text-xs font-bold px-2 py-0.5 rounded-full mt-0.5"
+                      style={{ background: house.color + "22", color: house.color, letterSpacing: "0.06em" }}
+                    >
+                      {MEDAL_LABELS[rank] ?? `${rank + 1}th`}{isTied ? " =" : ""}
+                    </span>
+                  </div>
+                  {/* Bar */}
                   <div
-                    className="w-full rounded-t flex flex-col items-center justify-end pb-3"
+                    className="w-full rounded-t-lg flex flex-col items-center justify-end pb-3"
                     style={{
-                      height: `${height}px`,
-                      background: `linear-gradient(180deg, ${house.color}ff 0%, ${house.color}99 100%)`,
-                      transition: "height 0.6s ease",
+                      height: `${h}px`,
+                      background: `linear-gradient(180deg, ${house.color}ff 0%, ${house.color}88 100%)`,
+                      transition: "height 0.7s cubic-bezier(0.4,0,0.2,1)",
+                      boxShadow: `0 -2px 12px ${house.color}44`,
                     }}
                   >
-                    <span className="text-white font-black text-lg">{house.points}</span>
-                    <span className="text-white/60 text-xs">pts</span>
+                    <span
+                      className="font-black tabular-nums leading-none"
+                      style={{ color: "#fff", fontSize: "1.2rem", textShadow: "0 1px 4px rgba(0,0,0,0.3)" }}
+                    >
+                      {house.points}
+                    </span>
+                    <span className="text-white/70 text-xs font-semibold tracking-widest uppercase">pts</span>
                   </div>
                 </div>
               );
             })}
-            {ranked[3] && (
-              <div className="flex flex-col items-center gap-1" style={{ flex: "0 0 80px" }}>
-                <span className="text-sm font-semibold text-gray-700">{ranked[3].name}</span>
-                <span className="text-xs font-bold text-gray-400">4th</span>
-                <div
-                  className="w-full rounded-t flex flex-col items-center justify-end pb-3"
-                  style={{
-                    height: `${PODIUM_HEIGHTS[3]}px`,
-                    background: `linear-gradient(180deg, ${ranked[3].color}ff 0%, ${ranked[3].color}99 100%)`,
-                  }}
-                >
-                  <span className="text-white font-black text-lg">{ranked[3].points}</span>
-                  <span className="text-white/60 text-xs">pts</span>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Score cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {ranked.map((house, rank) => (
+            {houses.map((house) => {
+              const rank = getRank(house, houses);
+              const isTied = house.points > 0 && houses.filter(h => h.points === house.points).length > 1;
+              return (
               <div
                 key={house.id}
-                className="rounded-xl p-5 flex flex-col items-center gap-3 border"
-                style={{ borderColor: house.color + "55", borderTopWidth: "4px", borderTopColor: house.color }}
+                className="rounded-2xl p-5 flex flex-col items-center gap-3 border bg-white"
+                style={{
+                  borderColor: house.color + "33",
+                  borderTopWidth: "4px",
+                  borderTopColor: house.color,
+                  boxShadow: `0 4px 20px ${house.color}18`,
+                }}
               >
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: house.color }} />
-                  <span className="font-semibold text-sm text-gray-700">{house.name}</span>
-                  {rank === 0 && <Trophy size={13} className="text-yellow-500" />}
+                  <span
+                    className="font-extrabold tracking-widest uppercase text-xs"
+                    style={{ color: house.color, letterSpacing: "0.1em" }}
+                  >
+                    {house.name}
+                  </span>
+                  {rank === 0 && house.points > 0 && <Trophy size={13} className="text-yellow-500" />}
+                  {isTied && rank === 0 && <span className="text-xs font-bold text-yellow-500">=</span>}
                 </div>
                 <div
-                  className="text-5xl font-black tabular-nums"
-                  style={{ color: house.color, letterSpacing: "-0.02em" }}
+                  className="font-black tabular-nums leading-none"
+                  style={{ color: house.color, fontSize: "3.5rem", letterSpacing: "-0.03em" }}
                 >
                   {house.points}
                 </div>
                 {/* Progress bar */}
-                <div className="w-full h-1 rounded-full bg-gray-100">
+                <div className="w-full h-1.5 rounded-full" style={{ background: house.color + "20" }}>
                   <div
                     className="h-full rounded-full"
                     style={{
                       width: `${(house.points / maxPoints) * 100}%`,
-                      background: house.color,
-                      transition: "width 0.5s ease",
+                      background: `linear-gradient(90deg, ${house.color}cc, ${house.color})`,
+                      transition: "width 0.6s ease",
                     }}
                   />
                 </div>
-                <div className="text-xs text-gray-400">#{rank + 1} place</div>
+                <span
+                  className="text-xs font-bold tracking-widest uppercase"
+                  style={{ color: house.color + "88", letterSpacing: "0.12em" }}
+                >
+                  {MEDAL_LABELS[rank] ?? `${rank + 1}th`}{isTied ? " =" : ""}
+                </span>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </main>
